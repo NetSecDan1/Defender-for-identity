@@ -37,7 +37,7 @@
     .\Test-MDINameResolution.ps1 -CheckRemoteTargets @("10.0.0.1", "10.0.0.2") -IncludeFirewall
 
 .EXAMPLE
-    .\Test-MDINameResolution.ps1 -SensorLogPath "C:\ExportedLogs\DC71"
+    .\Test-MDINameResolution.ps1 -SensorLogPath "C:\ExportedLogs\MySensor"
 #>
 
 [CmdletBinding()]

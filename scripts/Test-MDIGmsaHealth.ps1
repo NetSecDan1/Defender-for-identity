@@ -31,7 +31,7 @@
     .\Test-MDIGmsaHealth.ps1 -GmsaAccountName "MDISvc"
 
 .EXAMPLE
-    .\Test-MDIGmsaHealth.ps1 -GmsaAccountName "MDISvc" -DomainName "corp.contoso.com" -Detailed
+    .\Test-MDIGmsaHealth.ps1 -GmsaAccountName "MDISvc" -DomainName "child.yourdomain.com" -Detailed
 #>
 
 [CmdletBinding()]

@@ -36,13 +36,13 @@
     Only analyze log entries from the last N hours. Default: 0 (all entries).
 
 .EXAMPLE
-    .\Parse-MDISensorLog.ps1 -LogPath "C:\ExportedLogs\DC71"
+    .\Parse-MDISensorLog.ps1 -LogPath "C:\ExportedLogs\MySensor"
 
 .EXAMPLE
-    .\Parse-MDISensorLog.ps1 -LogPath "C:\ExportedLogs\DC71" -SensorName "DC71" -OutputPath ".\DC71-report.txt" -HoursBack 48
+    .\Parse-MDISensorLog.ps1 -LogPath "C:\ExportedLogs\MySensor" -SensorName "MySensor" -OutputPath ".\MySensor-report.txt" -HoursBack 48
 
 .EXAMPLE
-    .\Parse-MDISensorLog.ps1 -LogPath "C:\ExportedLogs\DC71\Microsoft.Tri.Sensor.log" -OutputFormat Html -OutputPath ".\report.html"
+    .\Parse-MDISensorLog.ps1 -LogPath "C:\ExportedLogs\MySensor\Microsoft.Tri.Sensor.log" -OutputFormat Html -OutputPath ".\report.html"
 #>
 
 [CmdletBinding()]

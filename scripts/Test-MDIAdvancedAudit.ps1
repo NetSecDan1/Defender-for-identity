@@ -33,7 +33,7 @@
     .\Test-MDIAdvancedAudit.ps1
 
 .EXAMPLE
-    .\Test-MDIAdvancedAudit.ps1 -ExportPath "C:\AuditReport\DC71-audit.csv"
+    .\Test-MDIAdvancedAudit.ps1 -ExportPath "C:\AuditReport\audit-export.csv"
 
 .EXAMPLE
     .\Test-MDIAdvancedAudit.ps1 -FixPolicy

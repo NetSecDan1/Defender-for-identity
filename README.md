@@ -26,16 +26,16 @@ Parses MDI sensor log files (`Microsoft.Tri.Sensor*.log`) and generates a compre
 **Usage:**
 ```powershell
 # Basic - point at a folder of exported logs
-.\Parse-MDISensorLog.ps1 -LogPath "C:\ExportedLogs\DC71"
+.\Parse-MDISensorLog.ps1 -LogPath "C:\ExportedLogs\MySensor"
 
 # With sensor name label and text report output
-.\Parse-MDISensorLog.ps1 -LogPath "C:\ExportedLogs\DC71" -SensorName "DC71" -OutputPath ".\DC71-report.txt"
+.\Parse-MDISensorLog.ps1 -LogPath "C:\ExportedLogs\MySensor" -SensorName "MySensor" -OutputPath ".\MySensor-report.txt"
 
 # HTML report, last 48 hours only
-.\Parse-MDISensorLog.ps1 -LogPath "C:\ExportedLogs\DC71" -SensorName "DC71" -OutputFormat Html -OutputPath ".\DC71-report.html" -HoursBack 48
+.\Parse-MDISensorLog.ps1 -LogPath "C:\ExportedLogs\MySensor" -SensorName "MySensor" -OutputFormat Html -OutputPath ".\report.html" -HoursBack 48
 
 # Single log file
-.\Parse-MDISensorLog.ps1 -LogPath "C:\ExportedLogs\DC71\Microsoft.Tri.Sensor.log"
+.\Parse-MDISensorLog.ps1 -LogPath "C:\ExportedLogs\MySensor\Microsoft.Tri.Sensor.log"
 ```
 
 **Output includes:**
@@ -65,7 +65,7 @@ Run on the DC to validate that all Advanced Audit Policy subcategories required 
 .\Test-MDIAdvancedAudit.ps1
 
 # Validate and export full auditpol dump
-.\Test-MDIAdvancedAudit.ps1 -ExportPath "C:\AuditReport\DC71-audit.csv"
+.\Test-MDIAdvancedAudit.ps1 -ExportPath "C:\AuditReport\audit-export.csv"
 
 # Validate and auto-fix (sets correct auditpol values)
 .\Test-MDIAdvancedAudit.ps1 -FixPolicy
@@ -92,7 +92,7 @@ Run on the DC to validate gMSA account configuration and password retrieval capa
 .\Test-MDIGmsaHealth.ps1 -GmsaAccountName "MDISvc"
 
 # Cross-domain gMSA with verbose output
-.\Test-MDIGmsaHealth.ps1 -GmsaAccountName "MDISvc" -DomainName "corp.contoso.com" -Detailed
+.\Test-MDIGmsaHealth.ps1 -GmsaAccountName "MDISvc" -DomainName "child.yourdomain.com" -Detailed
 ```
 
 ---
@@ -114,34 +114,63 @@ Run on the DC to diagnose why MDI reports "Low success rate of active name resol
 
 **Usage:**
 ```powershell
-# Basic diagnostic
+# Basic diagnostic (run on the DC)
 .\Test-MDINameResolution.ps1
 
 # With firewall analysis and remote target tests
 .\Test-MDINameResolution.ps1 -CheckRemoteTargets @("10.0.0.1", "10.0.0.2") -IncludeFirewall
 
-# With exported sensor logs
-.\Test-MDINameResolution.ps1 -SensorLogPath "C:\ExportedLogs\DC71"
+# With exported sensor logs from a different path
+.\Test-MDINameResolution.ps1 -SensorLogPath "C:\ExportedLogs\MySensor"
+```
+
+---
+
+### 5. Get-MDIForestHealth.ps1 — Forest-Wide Health Report
+
+Run from any DC with the ActiveDirectory module to discover all DCs across the forest, then remotely check MDI sensor health on each one. Prompts for the gMSA account name. Produces a consolidated report.
+
+**What it checks per DC:**
+- MDI sensor service installed and running
+- gMSA password retrieval (Test-ADServiceAccount)
+- Advanced audit policy validation (auditpol)
+- Sensor version detection
+- Basic connectivity
+
+**Usage:**
+```powershell
+# Auto-discover all DCs in the forest and check them
+.\Get-MDIForestHealth.ps1
+
+# Check specific domains only
+.\Get-MDIForestHealth.ps1 -TargetDomains @("yourdomain.com", "child.yourdomain.com")
+
+# Export results to CSV
+.\Get-MDIForestHealth.ps1 -OutputPath ".\ForestHealthReport.csv"
 ```
 
 ## Typical Workflow
 
 For sensors showing multiple alerts, the recommended order is:
 
-1. **Export logs** from the DC: copy `C:\Program Files\Azure Advanced Threat Protection Sensor\<version>\Logs\` to your desktop
-2. **Run the log parser** to identify root causes:
+1. **Run the forest-wide report** from any DC to get an overview:
    ```powershell
-   .\Parse-MDISensorLog.ps1 -LogPath ".\ExportedLogs\DC71" -SensorName "DC71" -OutputPath ".\DC71-report.txt"
+   .\Get-MDIForestHealth.ps1
    ```
-3. **If gMSA failures found** — run on the DC:
+2. **Export logs** from unhealthy DCs: copy `C:\Program Files\Azure Advanced Threat Protection Sensor\<version>\Logs\` to your desktop
+3. **Run the log parser** to identify root causes:
+   ```powershell
+   .\Parse-MDISensorLog.ps1 -LogPath ".\ExportedLogs\MySensor" -SensorName "MySensor" -OutputPath ".\report.txt"
+   ```
+4. **If gMSA failures found** — run on the DC:
    ```powershell
    .\Test-MDIGmsaHealth.ps1 -GmsaAccountName "YourMDIgMSA"
    ```
-4. **If auditing alerts** — run on the DC:
+5. **If auditing alerts** — run on the DC:
    ```powershell
    .\Test-MDIAdvancedAudit.ps1 -ExportPath ".\audit-dump.csv"
    ```
-5. **If name resolution alerts** — run on the DC:
+6. **If name resolution alerts** — run on the DC:
    ```powershell
    .\Test-MDINameResolution.ps1 -IncludeFirewall
    ```
@@ -152,3 +181,4 @@ For sensors showing multiple alerts, the recommended order is:
 - **Test-MDIAdvancedAudit.ps1**: Run as Administrator on the DC
 - **Test-MDIGmsaHealth.ps1**: ActiveDirectory PowerShell module (`Install-WindowsFeature RSAT-AD-PowerShell`), run on the DC
 - **Test-MDINameResolution.ps1**: Run on the DC (DnsServer module optional for reverse zone checks)
+- **Get-MDIForestHealth.ps1**: ActiveDirectory module, WinRM/PSRemoting enabled to target DCs, run as Domain Admin or equivalent
